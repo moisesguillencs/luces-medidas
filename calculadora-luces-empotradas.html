@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Luces Empotradas — Ubicación y Espaciado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F5F1E6;
+    --surface: #FFFFFF;
+    --surface-2: #F0EAD9;
+    --line: #D9CFB6;
+    --line-soft: #E8E1CC;
+    --text: #251F14;
+    --muted: #6E6350;
+    --gold: #A9660F;
+    --gold-dim: #C98F3E;
+    --amber: #8A5420;
+    --glow: #F2A73B;
+    --danger: #B23A24;
+    --radius: 10px;
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:
+      radial-gradient(1100px 600px at 15% -10%, rgba(232,163,61,0.06), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    line-height: 1.5;
+    padding: 32px 20px 80px;
+  }
+  .wrap{ max-width: 1140px; margin: 0 auto; }
+
+  header{ margin-bottom: 28px; }
+  .eyebrow{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width: 22px; height: 1px;
+    background: var(--gold-dim);
+    display:inline-block;
+  }
+  h1{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(28px, 4vw, 42px);
+    margin: 10px 0 6px;
+    letter-spacing: -0.01em;
+  }
+  .sub{ color: var(--muted); max-width: 640px; font-size: 15px; }
+
+  .grid{
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .controls-col{
+    display:flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .divider{
+    height: 1px;
+    background: var(--line-soft);
+    margin: 20px 0;
+  }
+
+  .panel{
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+
+  .panel h2{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+    color: var(--gold);
+    margin: 0 0 16px;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+  }
+
+  label{
+    display:block;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.02em;
+  }
+  .row{ display:flex; gap: 12px; }
+  .field{ margin-bottom: 18px; flex:1; }
+
+  input[type=number], select{
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 15px;
+    font-family: 'IBM Plex Mono', monospace;
+    outline: none;
+    transition: border-color .15s;
+  }
+  input[type=number]:focus, select:focus{ border-color: var(--gold-dim); }
+  select{ appearance:none; -webkit-appearance:none; cursor:pointer;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0L5 6L10 0Z' fill='%239C9385'/></svg>");
+    background-repeat:no-repeat; background-position: right 12px center;
+    padding-right: 30px;
+  }
+
+  .presets{
+    display:flex; flex-wrap:wrap; gap:8px;
+    margin-bottom: 18px;
+  }
+  .chip{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .chip:hover{ border-color: var(--gold-dim); color: var(--text); }
+  .chip.active{ background: rgba(232,163,61,0.12); border-color: var(--gold); color: var(--gold); }
+
+  .hint{ font-size: 12.5px; color: var(--muted); margin-top: -8px; margin-bottom: 16px; }
+
+  button.calc{
+    width: 100%;
+    background: linear-gradient(180deg, var(--gold), var(--amber));
+    color: #1A1408;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: filter .15s, transform .1s;
+  }
+  button.calc:hover{ filter: brightness(1.08); }
+  button.calc:active{ transform: scale(0.99); }
+
+  button.ghost{
+    width: 100%;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  button.ghost:hover{ color: var(--text); border-color: var(--gold-dim); }
+  button.ghost.danger{ color: var(--danger); border-color: rgba(217,105,79,0.35); }
+  button.ghost.danger:hover{ color: #fff; background: var(--danger); border-color: var(--danger); }
+
+  .stage{
+    display:flex; flex-direction: column;
+  }
+  .stage-head{
+    display:flex; justify-content: space-between; align-items:baseline;
+    margin-bottom: 14px;
+  }
+  .stage-head .count{
+    font-family:'IBM Plex Mono', monospace;
+    color: var(--gold);
+    font-size: 13px;
+  }
+
+  .plan-frame{
+    flex:1;
+    background:
+      linear-gradient(var(--line-soft) 1px, transparent 1px) 0 0/24px 24px,
+      linear-gradient(90deg, var(--line-soft) 1px, transparent 1px) 0 0/24px 24px,
+      var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    display:flex; align-items:center; justify-content:center;
+    padding: 20px;
+    min-height: 440px;
+  }
+
+  .plan-legend{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 10px;
+    line-height: 1.6;
+  }
+  .plan-legend b{ color: var(--gold); font-weight: 600; }
+
+  .check-card{
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    border: 1px solid;
+  }
+  .check-card.ok{ background: rgba(97,143,78,0.1); border-color: rgba(97,143,78,0.35); color: #3E6B2E; }
+  .check-card.warn{ background: rgba(178,58,36,0.08); border-color: rgba(178,58,36,0.3); color: #8C2E1A; }
+  .check-card b{ display:block; margin-bottom: 3px; }
+
+  .empty-msg{
+    color: var(--muted);
+    font-size: 13.5px;
+    text-align:center;
+    max-width: 260px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .light-dot{ filter: drop-shadow(0 0 6px var(--glow)); }
+  .light-glow{ opacity: 0.55; }
+  .dim-line{ stroke: var(--gold-dim); stroke-width: 1; }
+  .dim-text{ fill: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+  .room-outline{ stroke: var(--line); stroke-width: 2; fill: none; }
+
+  #tableWrap{ overflow-x: auto; }
+  table.coords{
+    width: 100%;
+    min-width: 420px;
+    border-collapse: collapse;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    margin-top: 18px;
+  }
+  table.coords th, table.coords td{
+    text-align:left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line-soft);
+    color: var(--text);
+  }
+  table.coords th{ color: var(--muted); font-weight: 500; text-transform:uppercase; font-size: 11px; letter-spacing: 0.05em;}
+
+  .summary-grid{
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .summary-card{
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .summary-card .label{ font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; font-family:'IBM Plex Mono', monospace;}
+  .summary-card .value{ font-size: 20px; font-family:'Fraunces', serif; font-weight:600; color: var(--gold); }
+  .summary-card .value span{ font-size: 13px; color: var(--muted); font-family:'IBM Plex Mono', monospace; }
+
+  footer{
+    margin-top: 40px;
+    color: var(--muted);
+    font-size: 12.5px;
+    border-top: 1px solid var(--line-soft);
+    padding-top: 18px;
+  }
+
+  @media print{
+    body{ background: #fff; color:#111; padding:0; }
+    header, .controls-col, footer{ display:none; }
+    .wrap{ max-width: 100%; }
+    .grid{ gap: 10px; }
+    .panel{ padding: 10px; border: none; }
+    .plan-frame{ background: #fff; border: 1px solid #ccc; min-height:0; }
+    .room-outline{ stroke:#111; }
+    .dim-text{ fill:#333; }
+    .summary-card{ background:#f5f5f5; border-color:#ddd; }
+    .summary-card .value{ color:#333; }
+    .stage-head, .plan-legend{ margin-top:0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Plano de iluminación</div>
+    <h1>Calculadora de Luces Empotradas</h1>
+    <p class="sub">Calcula la ubicación y el espaciado ideal para tus luces empotradas (downlights). Elige un patrón, ingresa las medidas del cuarto o de la superficie, y obtén las distancias exactas para marcar cada punto.</p>
+  </header>
+
+  <div class="grid">
+    <!-- CONTROLS -->
+    <div class="controls-col">
+
+      <div class="panel">
+        <h2>Medidas del área</h2>
+
+        <div class="field">
+          <label for="unit">Unidad de medida</label>
+          <select id="unit">
+            <option value="in" selected>Pulgadas (in)</option>
+            <option value="cm">Centímetros (cm)</option>
+            <option value="ft">Pies (ft)</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="length">Largo</label>
+            <input type="number" id="length" min="1" step="0.1" placeholder="Ej. 144">
+          </div>
+          <div class="field">
+            <label for="width">Ancho</label>
+            <input type="number" id="width" min="1" step="0.1" placeholder="Ej. 120">
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Patrón de luces</h2>
+        <div class="presets" id="presets"></div>
+
+        <div class="field">
+          <label for="totalLights">¿Cuántas luces en total?</label>
+          <input type="number" id="totalLights" min="1" step="1" placeholder="Ej. 50">
+          <button class="ghost" id="autoDistributeBtn">Repartir y calcular</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row">
+          <div class="field">
+            <label for="cols">Columnas (a lo largo)</label>
+            <input type="number" id="cols" min="1" step="1" placeholder="Ej. 3">
+          </div>
+          <div class="field">
+            <label for="rows">Filas (a lo ancho)</label>
+            <input type="number" id="rows" min="1" step="1" placeholder="Ej. 2">
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Altura de techo y tamaño de luz</h2>
+        <div class="row">
+          <div class="field">
+            <label for="ceilingHeight">Altura del techo (<span id="ceilingUnitLabel">in</span>)</label>
+            <input type="number" id="ceilingHeight" min="1" step="0.1" placeholder="Ej. 96">
+          </div>
+          <div class="field">
+            <label for="lightSize">Tamaño del aro</label>
+            <select id="lightSize">
+              <option value="">Sin especificar</option>
+              <option value="4">4 pulg</option>
+              <option value="5">5 pulg</option>
+              <option value="6">6 pulg</option>
+              <option value="8">8 pulg o más</option>
+            </select>
+          </div>
+        </div>
+        <button class="ghost" id="suggestBtn">Sugerir cantidad de luces</button>
+      </div>
+
+      <div class="panel">
+        <h2>Acciones</h2>
+        <button class="calc" id="calcBtn">Calcular ubicación</button>
+        <button class="ghost" id="printBtn">Imprimir plano</button>
+        <button class="ghost" id="downloadBtn">Descargar plano (JPG)</button>
+        <button class="ghost danger" id="resetBtn">Reiniciar todo</button>
+      </div>
+
+    </div>
+
+    <!-- RESULTS -->
+    <div class="panel stage">
+      <div class="stage-head">
+        <h2 style="margin:0;">Plano y espaciado</h2>
+        <span class="count" id="countLabel"></span>
+      </div>
+
+      <div class="plan-frame" id="planFrame">
+        <div class="empty-msg">Ingresa las medidas y presiona <strong>Calcular ubicación</strong> para ver el plano con la distribución de las luces.</div>
+      </div>
+      <p class="plan-legend" id="planLegend"></p>
+
+      <div class="summary-grid" id="summaryGrid"></div>
+      <div id="spacingCheck"></div>
+      <div id="tableWrap">
+        <p class="hint" id="tableEmptyMsg" style="margin-top:18px;">La posición de cada luz (fila, columna y distancias) aparecerá aquí después de calcular.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Fórmula usada: separación = dimensión del cuarto ÷ número de luces en esa dirección. La distancia desde cada pared hasta la primera y última luz es la mitad de esa separación — así la iluminación queda pareja en toda el área. Esto es una guía general de diseño; ajusta según vigas, ductos u otros obstáculos del techo.
+  </footer>
+
+</div>
+
+<script>
+  const presets = [
+    {label:'2', cols:2, rows:1},
+    {label:'3', cols:3, rows:1},
+    {label:'4', cols:2, rows:2},
+    {label:'5', cols:5, rows:1},
+    {label:'6', cols:3, rows:2},
+    {label:'8', cols:4, rows:2},
+    {label:'9', cols:3, rows:3},
+    {label:'10', cols:5, rows:2},
+    {label:'12', cols:4, rows:3},
+    {label:'16', cols:4, rows:4},
+  ];
+
+  const presetsEl = document.getElementById('presets');
+  presets.forEach(p => {
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.textContent = p.label;
+    chip.addEventListener('click', () => {
+      document.getElementById('cols').value = p.cols;
+      document.getElementById('rows').value = p.rows;
+      [...presetsEl.children].forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+    presetsEl.appendChild(chip);
+  });
+
+  const unitLabelMap = { in: 'in', cm: 'cm', ft: 'ft' };
+  let lastSvgW = 0, lastSvgH = 0;
+
+  // Keep the ceiling-height label/placeholder in sync with the chosen unit
+  const ceilingPlaceholders = { in: '96', cm: '244', ft: '8' };
+  function syncCeilingUnitLabel(){
+    const unit = document.getElementById('unit').value;
+    document.getElementById('ceilingUnitLabel').textContent = unitLabelMap[unit];
+    document.getElementById('ceilingHeight').placeholder = `Ej. ${ceilingPlaceholders[unit]}`;
+  }
+  document.getElementById('unit').addEventListener('change', syncCeilingUnitLabel);
+  syncCeilingUnitLabel();
+
+  // Factor de separación recomendada = altura del techo (en pies) × este factor,
+  // según el tamaño del aro (los aros más grandes reparten más luz y aguantan más separación).
+  // Regla estándar de electricistas: separación ≈ altura del techo ÷ 2.
+  // Se ajusta un poco según el tamaño del aro (los más grandes reparten la luz
+  // un poco más ancho, así que aguantan una separación levemente mayor).
+  const sizeFactors = { '4': 0.45, '5': 0.5, '6': 0.55, '8': 0.65 };
+
+  function toFeet(value, unit){
+    if(unit === 'in') return value / 12;
+    if(unit === 'cm') return value / 30.48;
+    return value; // ya está en pies
+  }
+
+  function evaluateSpacing(spacingXft, spacingYft, ceilingFt, sizeKey){
+    const factor = sizeFactors[sizeKey];
+    if(!factor) return null;
+    const recommendedFt = ceilingFt * factor;
+    const worst = Math.max(spacingXft, spacingYft);
+    const best = Math.min(spacingXft, spacingYft);
+
+    if(worst > recommendedFt * 1.1){
+      return {
+        ok:false,
+        html:`<b>Podrían quedar zonas con poca luz</b>La separación calculada (${worst.toFixed(1)} ft) es mayor a lo recomendado (~${recommendedFt.toFixed(1)} ft) para un techo de ${ceilingFt.toFixed(1)} ft con luces de ${sizeKey}". Considera agregar más luces o acercarlas.`
+      };
+    }
+    if(best < recommendedFt * 0.5){
+      return {
+        ok:true,
+        html:`<b>Espaciado muy junto</b>Tus luces quedan bastante más juntas (${best.toFixed(1)} ft) de lo necesario (~${recommendedFt.toFixed(1)} ft recomendado). No está mal, pero podrías usar menos luces y ahorrar.`
+      };
+    }
+    return {
+      ok:true,
+      html:`<b>Espaciado dentro de lo recomendado</b>Para un techo de ${ceilingFt.toFixed(1)} ft con luces de ${sizeKey}", lo recomendado ronda los ${recommendedFt.toFixed(1)} ft — tu cálculo está en ese rango.`
+    };
+  }
+
+  function fmt(n){
+    return (Math.round(n * 100) / 100).toString();
+  }
+
+  function calculate(){
+    const unit = document.getElementById('unit').value;
+    const L = parseFloat(document.getElementById('length').value);
+    const W = parseFloat(document.getElementById('width').value);
+    const cols = parseInt(document.getElementById('cols').value, 10);
+    const rows = parseInt(document.getElementById('rows').value, 10);
+
+    const planFrame = document.getElementById('planFrame');
+    const summaryGrid = document.getElementById('summaryGrid');
+    const tableWrap = document.getElementById('tableWrap');
+    const countLabel = document.getElementById('countLabel');
+
+    if(!L || !W || L <= 0 || W <= 0 || !cols || !rows || cols <= 0 || rows <= 0){
+      planFrame.innerHTML = '<div class="empty-msg" style="color:#D9694F;">Revisa que el largo, ancho, filas y columnas sean números válidos mayores a cero.</div>';
+      summaryGrid.innerHTML = '';
+      tableWrap.innerHTML = '<p class="hint" style="margin-top:18px;">La posición de cada luz aparecerá aquí después de calcular.</p>';
+      document.getElementById('planLegend').innerHTML = '';
+      document.getElementById('spacingCheck').innerHTML = '';
+      countLabel.textContent = '';
+      return;
+    }
+
+    const u = unitLabelMap[unit];
+    const spacingX = L / cols;
+    const spacingY = W / rows;
+    const offsetX = spacingX / 2;
+    const offsetY = spacingY / 2;
+
+    countLabel.textContent = `${rows * cols} luces · ${cols} × ${rows}`;
+
+    // Build coordinate list
+    const points = [];
+    for(let r = 0; r < rows; r++){
+      for(let c = 0; c < cols; c++){
+        points.push({
+          row: r + 1,
+          col: c + 1,
+          x: offsetX + c * spacingX,
+          y: offsetY + r * spacingY
+        });
+      }
+    }
+
+    // ---- SVG plan ----
+    // Left/top padding needs room for TWO stacked dimension lines (total + segment-by-segment).
+    // Right/bottom padding just needs a little breathing room.
+    const padL = 100, padT = 100, padR = 30, padB = 30;
+    const maxW = 760, maxH = 460;
+    const scale = Math.min((maxW - padL - padR) / L, (maxH - padT - padB) / W);
+    const svgW = L * scale + padL + padR;
+    const svgH = W * scale + padT + padB;
+
+    let svg = `<svg width="100%" viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg" style="max-width:${maxW}px; max-height:${maxH}px;">`;
+    svg += `<style>
+      .dim-line{ stroke:#A9660F; stroke-width:1; }
+      .dim-text{ fill:#6E6350; font-family:'IBM Plex Mono', monospace; }
+      .room-outline{ stroke:#3D3524; stroke-width:2; fill:none; }
+    </style>`;
+    svg += `<rect x="0" y="0" width="${svgW}" height="${svgH}" fill="#FBF8EF"/>`;
+    lastSvgW = svgW;
+    lastSvgH = svgH;
+    svg += `<defs>
+      <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#FFC876" stop-opacity="0.9"/>
+        <stop offset="100%" stop-color="#FFC876" stop-opacity="0"/>
+      </radialGradient>
+    </defs>`;
+
+    const ox = padL, oy = padT;
+    // Room outline
+    svg += `<rect class="room-outline" x="${ox}" y="${oy}" width="${L*scale}" height="${W*scale}" rx="2"/>`;
+
+    // Helper: horizontal dimension line with a tick + label per point (positions are room-coords, ascending)
+    function hDimLine(yPix, xsRoom, opts){
+      opts = opts || {};
+      const tickLen = opts.tickLen || 5;
+      const fontSize = opts.fontSize || 10;
+      let s = `<line class="dim-line" x1="${ox + xsRoom[0]*scale}" y1="${yPix}" x2="${ox + xsRoom[xsRoom.length-1]*scale}" y2="${yPix}"/>`;
+      xsRoom.forEach(x => {
+        const cx = ox + x*scale;
+        s += `<line class="dim-line" x1="${cx}" y1="${yPix-tickLen}" x2="${cx}" y2="${yPix+tickLen}"/>`;
+      });
+      for(let i=0;i<xsRoom.length-1;i++){
+        const segLen = xsRoom[i+1]-xsRoom[i];
+        const midX = ox + (xsRoom[i]+xsRoom[i+1])/2*scale;
+        s += `<text class="dim-text" x="${midX}" y="${yPix - tickLen - 4}" font-size="${fontSize}" text-anchor="middle">${fmt(segLen)}</text>`;
+      }
+      return s;
+    }
+    // Helper: vertical dimension line with a tick + label per point (rotated text)
+    function vDimLine(xPix, ysRoom, opts){
+      opts = opts || {};
+      const tickLen = opts.tickLen || 5;
+      const fontSize = opts.fontSize || 10;
+      let s = `<line class="dim-line" x1="${xPix}" y1="${oy + ysRoom[0]*scale}" x2="${xPix}" y2="${oy + ysRoom[ysRoom.length-1]*scale}"/>`;
+      ysRoom.forEach(y => {
+        const cy = oy + y*scale;
+        s += `<line class="dim-line" x1="${xPix-tickLen}" y1="${cy}" x2="${xPix+tickLen}" y2="${cy}"/>`;
+      });
+      for(let i=0;i<ysRoom.length-1;i++){
+        const segLen = ysRoom[i+1]-ysRoom[i];
+        const midY = oy + (ysRoom[i]+ysRoom[i+1])/2*scale;
+        const tx = xPix - tickLen - 6;
+        s += `<text class="dim-text" x="${tx}" y="${midY}" font-size="${fontSize}" text-anchor="middle" transform="rotate(-90, ${tx}, ${midY})">${fmt(segLen)}</text>`;
+      }
+      return s;
+    }
+
+    // Room-coordinate tick positions: wall, light 1, light 2, ... light N, wall
+    const xTicks = [0, ...Array.from({length: cols}, (_, c) => offsetX + c*spacingX), L];
+    const yTicks = [0, ...Array.from({length: rows}, (_, r) => offsetY + r*spacingY), W];
+
+    // Outer line: total room length / width (one label spanning the whole thing)
+    const outerY = oy - 66;
+    svg += `<line class="dim-line" x1="${ox}" y1="${outerY}" x2="${ox + L*scale}" y2="${outerY}"/>`;
+    svg += `<line class="dim-line" x1="${ox}" y1="${outerY-5}" x2="${ox}" y2="${outerY+5}"/>`;
+    svg += `<line class="dim-line" x1="${ox + L*scale}" y1="${outerY-5}" x2="${ox + L*scale}" y2="${outerY+5}"/>`;
+    svg += `<text class="dim-text" x="${ox + (L*scale)/2}" y="${outerY - 8}" font-size="11" text-anchor="middle">Largo total: ${fmt(L)} ${u}</text>`;
+
+    const outerX = ox - 66;
+    svg += `<line class="dim-line" x1="${outerX}" y1="${oy}" x2="${outerX}" y2="${oy + W*scale}"/>`;
+    svg += `<line class="dim-line" x1="${outerX-5}" y1="${oy}" x2="${outerX+5}" y2="${oy}"/>`;
+    svg += `<line class="dim-line" x1="${outerX-5}" y1="${oy + W*scale}" x2="${outerX+5}" y2="${oy + W*scale}"/>`;
+    svg += `<text class="dim-text" x="${outerX - 8}" y="${oy + (W*scale)/2}" font-size="11" text-anchor="middle" transform="rotate(-90, ${outerX-8}, ${oy + (W*scale)/2})">Ancho total: ${fmt(W)} ${u}</text>`;
+
+    // Inner lines: point-to-point breakdown (pared → luz → luz → ... → pared)
+    svg += hDimLine(oy - 22, xTicks);
+    svg += vDimLine(ox - 22, yTicks);
+
+    // Lights
+    points.forEach(p => {
+      const cx = ox + p.x * scale;
+      const cy = oy + p.y * scale;
+      svg += `<circle class="light-glow" cx="${cx}" cy="${cy}" r="16" fill="url(#glow)"/>`;
+      svg += `<circle class="light-dot" cx="${cx}" cy="${cy}" r="5" fill="#FFC876" stroke="#1A1408" stroke-width="1.5"/>`;
+    });
+
+    svg += `</svg>`;
+    planFrame.innerHTML = svg;
+    planFrame.style.overflowX = 'auto';
+
+    document.getElementById('planLegend').innerHTML =
+      `<b>Línea exterior</b>: medida total del cuarto. <b>Línea interior</b>: distancia de punto a punto — pared → luz, luz → luz, y luz → pared, en ese orden, para cada fila y columna.`;
+
+    // ---- Summary cards ----
+    summaryGrid.innerHTML = `
+      <div class="summary-card">
+        <div class="label">Separación horizontal</div>
+        <div class="value">${fmt(spacingX)} <span>${u}</span></div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Separación vertical</div>
+        <div class="value">${fmt(spacingY)} <span>${u}</span></div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Distancia a pared (largo)</div>
+        <div class="value">${fmt(offsetX)} <span>${u}</span></div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Distancia a pared (ancho)</div>
+        <div class="value">${fmt(offsetY)} <span>${u}</span></div>
+      </div>
+    `;
+
+    // ---- Spacing check vs. ceiling height + fixture size (optional) ----
+    const spacingCheckEl = document.getElementById('spacingCheck');
+    const ceilingRaw = parseFloat(document.getElementById('ceilingHeight').value);
+    const sizeKey = document.getElementById('lightSize').value;
+    if(ceilingRaw && ceilingRaw > 0 && sizeKey){
+      const ceilingFt = toFeet(ceilingRaw, unit);
+      const spacingXft = toFeet(spacingX, unit);
+      const spacingYft = toFeet(spacingY, unit);
+      const result = evaluateSpacing(spacingXft, spacingYft, ceilingFt, sizeKey);
+      spacingCheckEl.innerHTML = result
+        ? `<div class="check-card ${result.ok ? 'ok' : 'warn'}">${result.html}</div>`
+        : '';
+    } else {
+      spacingCheckEl.innerHTML = '';
+    }
+
+    // ---- Coordinate table ----
+    let rowsHtml = points.map(p =>
+      `<tr><td>${p.row}</td><td>${p.col}</td><td>${fmt(p.x)} ${u}</td><td>${fmt(p.y)} ${u}</td></tr>`
+    ).join('');
+    tableWrap.innerHTML = `
+      <table class="coords">
+        <thead><tr><th>Fila</th><th>Columna</th><th>Desde pared izq.</th><th>Desde pared sup.</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+  }
+
+  document.getElementById('calcBtn').addEventListener('click', calculate);
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+  // ---- Reset ----
+  function resetAll(){
+    document.getElementById('length').value = '';
+    document.getElementById('width').value = '';
+    document.getElementById('cols').value = '';
+    document.getElementById('rows').value = '';
+    document.getElementById('totalLights').value = '';
+    document.getElementById('ceilingHeight').value = '';
+    document.getElementById('lightSize').value = '';
+    document.getElementById('spacingCheck').innerHTML = '';
+    [...presetsEl.children].forEach(c => c.classList.remove('active'));
+
+    document.getElementById('planFrame').innerHTML =
+      '<div class="empty-msg">Ingresa las medidas y presiona <strong>Calcular ubicación</strong> para ver el plano con la distribución de las luces.</div>';
+    document.getElementById('planLegend').innerHTML = '';
+    document.getElementById('summaryGrid').innerHTML = '';
+    document.getElementById('tableWrap').innerHTML =
+      '<p class="hint" style="margin-top:18px;">La posición de cada luz (fila, columna y distancias) aparecerá aquí después de calcular.</p>';
+    document.getElementById('countLabel').textContent = '';
+    lastSvgW = 0; lastSvgH = 0;
+  }
+  document.getElementById('resetBtn').addEventListener('click', resetAll);
+
+  // ---- Download plan as JPG ----
+  function downloadPlanAsJPG(){
+    const svgEl = document.querySelector('#planFrame svg');
+    if(!svgEl || !lastSvgW){
+      alert('Primero calcula el plano para poder descargarlo.');
+      return;
+    }
+    const serializer = new XMLSerializer();
+    let svgString = serializer.serializeToString(svgEl);
+    svgString = svgString.replace('width="100%"', `width="${lastSvgW}" height="${lastSvgH}"`);
+
+    const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+    const img = new Image();
+    img.onload = function(){
+      // Escala dinámica para que el lado más largo ronde los 3840px (calidad 4K)
+      const targetLongEdge = 3840;
+      const currentLongEdge = Math.max(lastSvgW, lastSvgH);
+      const scaleFactor = Math.min(8, Math.max(2, targetLongEdge / currentLongEdge));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(lastSvgW * scaleFactor);
+      canvas.height = Math.round(lastSvgH * scaleFactor);
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.fillStyle = '#FBF8EF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function(blob){
+        const link = document.createElement('a');
+        link.download = 'plano-luces-empotradas-4k.jpg';
+        link.href = URL.createObjectURL(blob);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }, 'image/jpeg', 0.98);
+    };
+    img.onerror = function(){
+      URL.revokeObjectURL(url);
+      alert('No se pudo generar la imagen. Intenta calcular el plano de nuevo y prueba otra vez.');
+    };
+    img.src = url;
+  }
+  document.getElementById('downloadBtn').addEventListener('click', downloadPlanAsJPG);
+
+  // ---- Auto-distribute a total light count into an even grid ----
+  function bestGrid(n){
+    let bestR = 1;
+    for(let r = 1; r*r <= n; r++){
+      if(n % r === 0) bestR = r;
+    }
+    return { rows: bestR, cols: n / bestR };
+  }
+
+  function autoDistribute(){
+    const n = parseInt(document.getElementById('totalLights').value, 10);
+    if(!n || n < 1){
+      alert('Escribe cuántas luces quieres en total.');
+      return;
+    }
+    let { rows, cols } = bestGrid(n);
+
+    // Orient the grid to match the room: the longer factor goes along the longer side.
+    const L = parseFloat(document.getElementById('length').value);
+    const W = parseFloat(document.getElementById('width').value);
+    if(L && W && W > L){
+      [rows, cols] = [cols, rows];
+    }
+
+    document.getElementById('cols').value = cols;
+    document.getElementById('rows').value = rows;
+    [...presetsEl.children].forEach(c => c.classList.remove('active'));
+
+    calculate();
+  }
+  document.getElementById('autoDistributeBtn').addEventListener('click', autoDistribute);
+
+  // ---- Suggest light count from ceiling height + fixture size ----
+  function suggestFromCeiling(){
+    const L = parseFloat(document.getElementById('length').value);
+    const W = parseFloat(document.getElementById('width').value);
+    const unit = document.getElementById('unit').value;
+    const ceilingRaw = parseFloat(document.getElementById('ceilingHeight').value);
+    const sizeKey = document.getElementById('lightSize').value;
+
+    if(!L || !W || L <= 0 || W <= 0){
+      alert('Primero ingresa el largo y el ancho del cuarto.');
+      return;
+    }
+    if(!ceilingRaw || ceilingRaw <= 0 || !sizeKey){
+      alert('Ingresa la altura del techo y elige el tamaño del aro para poder sugerir.');
+      return;
+    }
+
+    const factor = sizeFactors[sizeKey];
+    const ceilingFt = toFeet(ceilingRaw, unit);
+    const recommendedFt = ceilingFt * factor;
+    const Lft = toFeet(L, unit);
+    const Wft = toFeet(W, unit);
+
+    const cols = Math.max(1, Math.round(Lft / recommendedFt));
+    const rows = Math.max(1, Math.round(Wft / recommendedFt));
+
+    document.getElementById('cols').value = cols;
+    document.getElementById('rows').value = rows;
+    [...presetsEl.children].forEach(c => c.classList.remove('active'));
+
+    calculate();
+  }
+  document.getElementById('suggestBtn').addEventListener('click', suggestFromCeiling);
+</script>
+</body>
+</html>
